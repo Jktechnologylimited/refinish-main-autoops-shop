@@ -1,0 +1,141 @@
+// prisma/schema.prisma
+// Shop connects to the SAME Neon database as the main platform
+// Uses the same schema — products, orders, customers, business settings
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  id           String          @id @default(cuid())
+  name         String
+  slug         String          @unique
+  description  String?
+  price        Float
+  comparePrice Float?
+  stock        Int             @default(0)
+  lowStockAt   Int             @default(5)
+  sku          String?         @unique
+  category     ProductCategory
+  images       String[]
+  isActive     Boolean         @default(true)
+  isFeatured   Boolean         @default(false)
+  weight       Float?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  orderItems   OrderItem[]
+
+  @@map("products")
+}
+
+model Order {
+  id               String           @id @default(cuid())
+  reference        String           @unique @default(cuid())
+  customerId       String?
+  customer         Customer?        @relation(fields: [customerId], references: [id])
+  customerName     String
+  customerEmail    String
+  customerPhone    String?
+  address          String?
+  city             String?
+  state            String?
+  subtotal         Float
+  shipping         Float            @default(0)
+  total            Float
+  status           OrderStatus      @default(PENDING)
+  paystackRef      String?
+  paystackChannel  String?
+  paidAt           DateTime?
+  fulfilmentStatus FulfilmentStatus @default(UNFULFILLED)
+  trackingNumber   String?
+  shippedAt        DateTime?
+  deliveredAt      DateTime?
+  notes            String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  items            OrderItem[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int
+  unitPrice Float
+  total     Float
+
+  @@map("order_items")
+}
+
+model Customer {
+  id         String   @id @default(cuid())
+  name       String
+  email      String?
+  phone      String
+  address    String?
+  carMake    String?
+  carModel   String?
+  carYear    String?
+  carColour  String?
+  carPlate   String?
+  totalSpend Float    @default(0)
+  notes      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  orders     Order[]
+
+  @@map("customers")
+}
+
+model BusinessSettings {
+  id             String  @id @default("singleton")
+  businessName   String  @default("Refinish PHC")
+  email          String?
+  phone          String?
+  address        String?
+  city           String?
+  state          String?
+  logoUrl        String?
+  currency       String  @default("NGN")
+  currencySymbol String  @default("₦")
+  updatedAt      DateTime @updatedAt
+
+  @@map("business_settings")
+}
+
+enum ProductCategory {
+  WAX_AND_POLISH
+  INTERIOR_CARE
+  EXTERIOR_CARE
+  PAINT_PROTECTION
+  MICROFIBRE_AND_TOOLS
+  TYRE_CARE
+  GLASS_CARE
+  FRAGRANCE
+  KITS_AND_BUNDLES
+  OTHER
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+  CANCELLED
+}
+
+enum FulfilmentStatus {
+  UNFULFILLED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+}
