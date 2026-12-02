@@ -2,6 +2,7 @@
 // src/components/shop/ShopHeader.tsx — fully responsive
 
 import Link from "next/link"
+import ChristmasTree from "@/components/ChristmasTree"
 import { ShoppingCart, Search, Menu, X } from "lucide-react"
 import { useCart } from "@/lib/cart"
 import { useState, useEffect } from "react"
@@ -65,11 +66,14 @@ export default function ShopHeader() {
             alignItems: "center", gap: 10, flexShrink: 0,
           }}>
             <div style={{
-              width: 32, height: 32, background: "#e63c1e", borderRadius: 8,
+              position: "relative", width: 32, height: 32, background: "#e63c1e", borderRadius: 8,
               display: "flex", alignItems: "center", justifyContent: "center",
               fontSize: 14, fontWeight: 900, color: "#fff",
               fontFamily: "var(--font-display)",
-            }}>R</div>
+            }}>
+              R
+              <ChristmasTree size={23} style={{ position: "absolute", right: -6, bottom: -5 }} />
+            </div>
             <div>
               <div style={{
                 fontSize: mounted && isMobile ? 12 : 14,
